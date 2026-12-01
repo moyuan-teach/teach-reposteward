@@ -1,3 +1,8 @@
+> **墨圆大模型（Moyuan Teach）官方公开教学旗舰项目 · Stage 3 架构实战**
+> 
+> 本仓库由 [`moyuan-teach/teach-reposteward`](https://github.com/moyuan-teach/teach-reposteward) 公开维护（完整同步自上游 [`tiammomo/RepoSteward`](https://github.com/tiammomo/RepoSteward)）。
+> 在线配套分屏源码精读与架构契约实训：[https://cs.playoffer.cn/projects/reposteward](https://cs.playoffer.cn/projects/reposteward) · Stage 3 教学扩展脚手架与验收测试请见 [`teach/README.md`](./teach/README.md)。
+
 # RepoSteward
 
 [English](README.md) · **简体中文**

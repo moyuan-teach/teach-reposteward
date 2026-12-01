@@ -1,3 +1,8 @@
+> **Moyuan Teach Official Public Teaching Repository (Stage 3 Flagship Project)**
+> 
+> Maintained under [`moyuan-teach/teach-reposteward`](https://github.com/moyuan-teach/teach-reposteward) (synced from upstream [`tiammomo/RepoSteward`](https://github.com/tiammomo/RepoSteward)).
+> Interactive split-screen source walkthrough & extension labs: [https://cs.playoffer.cn/projects/reposteward](https://cs.playoffer.cn/projects/reposteward) · See [`teach/README.md`](./teach/README.md) for the Stage 3 teaching companion.
+
 # RepoSteward
 
 **English** · [简体中文](README.zh-CN.md)
