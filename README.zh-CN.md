@@ -29,14 +29,23 @@ Copilot 编码；RepoSteward 在会话之外保存项目事实、决定、验证
 
 ## 快速开始
 
-从源码使用 CLI 需要 **Python 3.12+、uv 和 Git**，然后可对已有本地仓库体验代码导览，
-无需先配置 GitHub 身份、Docker 或 Agent。
+从源码使用 CLI 需要 **Python 3.12+、uv 和 Git**，无需先配置 GitHub 身份、Docker 或 Agent，即可立即对**自己的 GitHub 仓库做开源健康体检**、对**准备提交给开源社区的分支做 PR 提交前自检与草案生成**，以及生成代码导览：
 
 ```bash
-git clone https://github.com/tiammomo/RepoSteward.git
-cd RepoSteward
+git clone https://github.com/moyuan-teach/teach-reposteward.git
+cd teach-reposteward
 uv sync --locked --no-dev --python 3.12
 
+# 1. 管理自己的 GitHub 项目：开源治理、CI、分支卫生与 AI 协作就绪度体检（0-100 分）
+uv run --no-dev reposteward oss health /absolute/path/to/your-repo
+
+# 2. 向开源社区提交 PR 前全维度自检（分支隔离、diff 规模、单测配对、密钥/调试残留、DCO、CODEOWNERS）
+uv run --no-dev reposteward oss pr-check /absolute/path/to/fork-repo --strict
+
+# 3. 自动生成符合社区模板的 PR 标题、Markdown 正文与安全 gh pr create 预览命令（不自动外发）
+uv run --no-dev reposteward oss pr-draft /absolute/path/to/fork-repo --verified-cmd "pytest -q"
+
+# 4. 代码库静态理解与阅读路径导览
 uv run --no-dev reposteward understand scan /absolute/path/to/project
 uv run --no-dev reposteward understand guide /absolute/path/to/project
 uv run --no-dev reposteward understand query /absolute/path/to/project "symbol_or_path"

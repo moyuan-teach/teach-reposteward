@@ -17,12 +17,13 @@ src/reposteward/
 ├── context/        # 上下文包、预算及修复提示
 ├── evaluation/     # 确定性基准与交接评测
 ├── github/         # API 客户端、Issue 发现与提案
-├── workflows/      # 流水线、生命周期、策略与审阅
+├── oss/            # 离线优先的 GitHub 仓库健康体检、开源 PR 自检与规范草案生成
+├── workflows/      # 核心流水线与按领域拆分的子模块（portfolio_ops / issue_ops / queue_ops / pr_templates / policy / review）
 ├── maintenance/    # PR 组合视图、CI、合入与分支清理
 ├── projects/       # 项目登记、源码索引、理解与知识
 ├── tasks/          # 外部任务、工作项及终态记录
 ├── verification/   # 隔离验证、执行回执与中断恢复
-├── storage/        # SQLite、迁移、快照与工作区存储
+├── storage/        # SQLite 台账与拆分模块（schema / queue_repo / governance_repo / store / snapshots）
 ├── plugins/        # 插件包导出及完整性诊断
 ├── integrations/   # MCP 传输、连接配置及客户端接续
 ├── telemetry/      # 用量记录与归一化

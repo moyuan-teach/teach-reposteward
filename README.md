@@ -31,14 +31,23 @@ application services and persistent state.
 
 ## Quick start
 
-Use the CLI from source with **Python 3.12+, uv and Git**, then try a code guide on an existing local repository.
-You can do this before configuring a GitHub identity, Docker or an agent.
+Use the CLI from source with **Python 3.12+, uv and Git**. Before configuring a GitHub identity, Docker, or an agent, you can immediately audit your own GitHub repository's OSS health, run pre-submission PR checks for open-source contributions, draft community-ready PR descriptions, and generate local code guides:
 
 ```bash
-git clone https://github.com/tiammomo/RepoSteward.git
-cd RepoSteward
+git clone https://github.com/moyuan-teach/teach-reposteward.git
+cd teach-reposteward
 uv sync --locked --no-dev --python 3.12
 
+# 1. Audit your GitHub repository's OSS health, CI, branch hygiene & AI readiness (0-100)
+uv run --no-dev reposteward oss health /absolute/path/to/your-repo
+
+# 2. Run pre-submission OSS PR checks (branch, diff scope, tests, secret/debug scan, DCO, CODEOWNERS)
+uv run --no-dev reposteward oss pr-check /absolute/path/to/fork-repo --strict
+
+# 3. Draft a community-standard PR title, Markdown body & safe `gh pr create` preview (read-only)
+uv run --no-dev reposteward oss pr-draft /absolute/path/to/fork-repo --verified-cmd "pytest -q"
+
+# 4. Build an out-of-repo code guide and query source evidence
 uv run --no-dev reposteward understand scan /absolute/path/to/project
 uv run --no-dev reposteward understand guide /absolute/path/to/project
 uv run --no-dev reposteward understand query /absolute/path/to/project "symbol_or_path"

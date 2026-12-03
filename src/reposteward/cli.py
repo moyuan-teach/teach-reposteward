@@ -68,9 +68,11 @@ def _parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     from reposteward.integrations.a2a.cli import add_parser as add_a2a_parser
     from reposteward.integrations.operation_api import add_parser
+    from reposteward.oss.cli import register_oss_subcommands
 
     add_parser(subparsers)
     add_a2a_parser(subparsers)
+    register_oss_subcommands(subparsers)
     subparsers.add_parser("version", help="show offline installation metadata as JSON")
     subparsers.add_parser(
         "capabilities", help="discover implemented interfaces offline"
@@ -928,6 +930,17 @@ def _main(argv: list[str]) -> int:
 
             _json(installation_info())
             return 0
+        if args.command == "oss":
+            from reposteward.oss.cli import dispatch_oss_command
+
+            code, payload, text_out = dispatch_oss_command(
+                args, json_envelope=_MACHINE_OUTPUT.get()
+            )
+            if text_out is not None:
+                print(text_out, end="")
+            else:
+                _json(payload)
+            return code
         if args.command == "a2a":
             from reposteward.integrations.a2a.cli import create_token, serve
 
