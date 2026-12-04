@@ -4,11 +4,20 @@
 
 本目录提供与墨圆大模型 Stage 3 旗舰项目配套的 **扩展脚手架 (`starter/`)**、**契约参考实现 (`reference/`)** 与 **Schema 2.0 自动化验收测试 (`tests/`)**，直接锚定仓库根目录中的真实 `RepoSteward` 生产控制面源码。
 
-## 快速运行教学契约验收
+## 快速运行教学契约验收与一键生产控制面
 
 ```bash
+# 1. 运行教学契约参考验证与架构单元测试
 python3 teach/reference/verify_extension.py
 python3 -m pytest teach/tests/test_reposteward_contracts.py -v
+
+# 2. 启动重构版 RepoSteward 生产控制面 Web UI（Issue 整理 → 自动迭代 → 真实 Git/GitHub PR）
+pip install -r control_plane/requirements.txt
+./control_plane/start.sh
+# 浏览器打开 http://127.0.0.1:8787
+
+# 3. 运行控制面端到端测试（7/7）
+python3 -m unittest discover -s control_plane/tests -v
 ```
 
 ---
