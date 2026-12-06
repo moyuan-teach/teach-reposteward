@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Starter scaffold for RepoSteward control-plane extension contracts.
 
-Complete the TODOs below while reading Chapters 1-6, then run `python3 verify.py`.
+Complete the TODOs below while reading Chapters 1-8, then run `python starter/verify.py` from the project root.
 """
 from __future__ import annotations
 

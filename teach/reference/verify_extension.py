@@ -47,14 +47,11 @@ def canonical_digest(value: Any) -> str:
 
 
 def resolve_snapshot_dir() -> Optional[Path]:
-    """Locate the RepoSteward source root (snapshot dir or parent teach-reposteward repository root)."""
+    """Locate the self-contained read-only RepoSteward snapshot directory inside the monorepo."""
     project_root = Path(__file__).resolve().parent.parent
     local_snapshot = project_root / "snapshot"
     if local_snapshot.is_dir():
         return local_snapshot
-    repo_root = project_root.parent
-    if (repo_root / "src" / "reposteward" / "cli.py").is_file():
-        return repo_root
     return None
 
 
@@ -287,124 +284,27 @@ def inspect_mcp_contract(snapshot_dir: Path) -> Dict[str, Any]:
     }
 
 
-RUBRIC_SPECS: List[Tuple[str, int, str, Tuple[str, ...]]] = [
-    (
-        "snapshot-and-understanding",
-        25,
-        "RepoSteward baseline commit files and understanding boundaries verified.",
-        ("snapshot", "understanding"),
-    ),
-    (
-        "context-and-checkpoint-contract",
-        25,
-        "Context Pack budget overflow/clipping and Checkpoint optimistic locking verified.",
-        ("context_pack", "checkpoint"),
-    ),
-    (
-        "verification-freshness-and-mcp",
-        25,
-        "Evidence freshness invalidation on source diff and MCP 7-tool contracts verified.",
-        ("verification_freshness", "mcp"),
-    ),
-    (
-        "delivery-boundary-and-report",
-        25,
-        "Issue-to-PR four-fact separation and verification report contract verified.",
-        ("delivery_gate", "verify_extension"),
-    ),
-]
+def _load_sibling_verify():
+    import importlib.util
+
+    verify_path = Path(__file__).resolve().parent / "verify.py"
+    spec = importlib.util.spec_from_file_location("reposteward_reference_verify", str(verify_path))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load sibling verify module {verify_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["reposteward_reference_verify"] = mod
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def compute_workspace_digest(target_dir: Path) -> str:
-    h = hashlib.sha256()
-    for p in sorted(target_dir.rglob("*.py")):
-        if "__pycache__" in p.parts:
-            continue
-        rel = p.relative_to(target_dir).as_posix()
-        h.update(rel.encode("utf-8"))
-        h.update(b"\x00")
-        h.update(p.read_bytes())
-        h.update(b"\x00")
-    return h.hexdigest()
-
-
-def parse_pytest_verbose_results(stdout_text: str) -> Dict[str, bool]:
-    results: Dict[str, bool] = {}
-    for line in stdout_text.splitlines():
-        m = re.search(r"::(test_[A-Za-z0-9_]+)\s+(PASSED|FAILED|ERROR)", line)
-        if m:
-            results[m.group(1)] = m.group(2) == "PASSED"
-    return results
-
-
-def run_verification(output_path: Path) -> Dict[str, Any]:
-    here = Path(__file__).resolve().parent
-    tests_dir = here.parent / "tests"
-    cmd = [sys.executable, "-m", "pytest", str(tests_dir / "test_reposteward_contracts.py"), "-v", "--tb=short"]
-    proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(here))
-    combined_out = (proc.stdout or "") + "\n" + (proc.stderr or "")
-
-    case_results = parse_pytest_verbose_results(combined_out)
-    passed_count = sum(1 for ok in case_results.values() if ok)
-    failed_count = sum(1 for ok in case_results.values() if not ok)
-    if not case_results:
-        passed_match = re.search(r"(\d+)\s+passed", combined_out)
-        failed_match = re.search(r"(\d+)\s+failed", combined_out)
-        passed_count = int(passed_match.group(1)) if passed_match else 0
-        failed_count = int(failed_match.group(1)) if failed_match else (0 if proc.returncode == 0 else 1)
-    total_tests = passed_count + failed_count
-    all_passed = proc.returncode == 0 and total_tests > 0 and failed_count == 0
-
-    rubric_results: List[Dict[str, Any]] = []
-    weighted_score = 0.0
-    for rid, weight, notes, keywords in RUBRIC_SPECS:
-        matched = [ok for name, ok in case_results.items() if any(k in name for k in keywords)]
-        r_total = len(matched)
-        r_passed = sum(1 for ok in matched if ok)
-        r_ok = (r_total > 0 and r_passed == r_total) if case_results else all_passed
-        if r_ok:
-            weighted_score += float(weight)
-        elif r_total > 0:
-            weighted_score += float(weight) * (r_passed / r_total)
-        rubric_results.append(
-            {
-                "id": rid,
-                "passed": r_ok,
-                "weight": weight,
-                "passed_tests": r_passed,
-                "total_tests": r_total,
-                "notes": notes,
-            }
-        )
-
-    score = round(weighted_score, 2)
-    report = {
-        "schema_version": "2.0",
-        "project_slug": "reposteward",
-        "source_commit": EXPECTED_COMMIT,
-        "workspace_digest": compute_workspace_digest(here),
-        "passed": all_passed,
-        "score": score,
-        "total_tests": total_tests,
-        "passed_tests": passed_count,
-        "failed_tests": failed_count,
-        "command": " ".join(cmd),
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "python_version": sys.version.split()[0],
-        "rubric_results": rubric_results,
-        "stdout_tail": combined_out.strip().splitlines()[-15:],
-    }
-    output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return report
-
-
-def main() -> int:
-    out = Path(__file__).resolve().parent / "verification-report.json"
-    if len(sys.argv) > 1:
-        out = Path(sys.argv[1]).resolve()
-    report = run_verification(out)
-    print(json.dumps({"passed": report["passed"], "score": report["score"], "report": str(out)}, ensure_ascii=False))
-    return 0 if report["passed"] else 1
+_verify = _load_sibling_verify()
+EXPECTED_MIN_TESTS = _verify.EXPECTED_MIN_TESTS
+RUBRIC_SPECS = _verify.RUBRIC_SPECS
+resolve_target = _verify.resolve_target
+compute_workspace_digest = _verify.compute_workspace_digest
+parse_pytest_verbose_results = _verify.parse_pytest_verbose_results
+run_verification = _verify.run_verification
+main = _verify.main
 
 
 if __name__ == "__main__":
